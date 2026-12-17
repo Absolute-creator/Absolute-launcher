@@ -5,5 +5,5 @@ Comment=Minecraft Java Edition launcher
 Comment[ru]=Лаунчер Minecraft Java Edition
 Exec=/usr/bin/absolute-launcher
 Icon=absolute-launcher
-Terminal=true
+Terminal=false
 Categories=Game;
