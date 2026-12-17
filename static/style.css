@@ -61,3 +61,36 @@ main{padding-bottom:50px}
 #installed .row{margin:8px 0}
 #browse{width:100%}
 @media(max-width:700px){.actions button{padding:10px;font-size:14px}}
+:root{font-family:Inter,"Segoe UI",Arial,sans-serif;background:#0b0b0b}
+header{background:#0b0b0b}
+.bar,main{width:min(1160px,91%)}
+nav{gap:4px;padding:4px;border:1px solid #252525;background:#121212;border-radius:14px}
+nav button{padding:9px 16px}
+strong img{width:44px}
+#hero{margin-top:38px;border-radius:24px}
+#hero:after{background:linear-gradient(90deg,#090909f5,#10101099 35%,transparent 65%),linear-gradient(0deg,#0006,transparent 35%)}
+.copy{padding:clamp(34px,5vw,68px) 5%}
+#eyebrow{display:flex;align-items:center;gap:12px}
+#eyebrow:before{content:"";width:28px;height:2px;background:#eee}
+#meta{max-width:440px;line-height:1.55;flex-wrap:wrap}
+#first{margin-top:32px;font-size:16px;padding:16px 25px}
+#templates{grid-template-columns:repeat(2,minmax(0,1fr))}
+#starter h2{margin:38px 0 20px}
+#templates .card{padding:26px;gap:20px}
+.card{background:linear-gradient(125deg,#1c1c1c,#131313);padding:20px;gap:13px}
+.card:hover{transform:translateY(-2px);border-color:#666}
+.card.selected{border-color:#777}
+.card.selected i{background:white;color:black;border-radius:50%;padding:3px;width:23px;height:23px}
+.card.selected i svg{width:17px;height:17px}
+.card i:last-child{flex-shrink:0}
+#filter{width:min(28vw,250px);margin-left:auto;background:#111;font-weight:400}
+fieldset{display:flex;gap:10px;border:none;padding:0;margin:0}
+legend{color:#ccc;padding:0}
+fieldset label{display:flex;margin:8px 0 0;position:relative}
+fieldset input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+fieldset svg{margin:0;width:56px;height:56px;padding:10px;background:#222;border-radius:12px;shape-rendering:crispEdges}
+fieldset input:checked+svg,fieldset input:focus-visible+svg{outline:2px solid white}
+dialog{max-height:92vh}
+#mods{align-items:center}
+#mods:has(>button:not(.card)){display:flex;justify-content:center;padding:54px 0;color:#ddd}
+@media(max-width:740px){#templates,.grid{grid-template-columns:1fr}.row{flex-wrap:wrap}#filter{width:100%;order:3}#meta{max-width:80%}.bar{height:auto}nav button{padding:8px}.copy{background:#0003}}

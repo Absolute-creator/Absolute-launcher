@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s)
 const paths={
+ folder:'M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z',
+ tick:'M5 12L10 17 20 6',
  home:'M3 10L12 3 21 10V21H15V14H9V21H3Z',
  library:'M4 4V20M9 4V20M14 5L20 20',
  compass:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M16 8l-3 6-5 2 3-6Z',
@@ -56,29 +58,50 @@ function show(next){
  page=next
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page))
  $('#hero').hidden=page!=='home'
- $('#library').hidden=page==='discover'
- $('#discover').hidden=page==='library'
- $('#all').hidden=page==='discover'
- $('#search').hidden=page!=='discover'
- $('#heading').textContent=page==='discover'?'Моды Fabric':'Популярные моды'
+ $('#library').hidden=page!=='home'||!current
+ $('#starter').hidden=page!=='home'||!!current
+ $('#discover').hidden=page!=='discover'
+ $('#fabric').hidden=state.profiles.some(p=>p.loader==='Fabric')
+ if(page==='discover')search()
+ else drawProfiles()
+}
+function drawProfiles(){
+ const query=$('#filter').value.trim().toLowerCase()
  $('#profiles').replaceChildren()
  for(const p of state.profiles){
-   const b=card('#profiles',art(p.icon),p.name,p.loader+' • '+p.version+(p.installed?' • Готово':''),p.installed?'play':'download',()=>{
+   if(![p.name,p.version,p.loader].join(' ').toLowerCase().includes(query))continue
+   const b=card('#profiles',art(p.icon),p.name,p.loader+' • '+p.version+' • '+(p.installed?'Установлено':'Не скачано'),p===current?'tick':'arrow',()=>{
      localStorage.selected=p.id
      select()
      show('home')
    })
    b.classList.toggle('selected',p===current)
+   b.setAttribute('aria-pressed',String(p===current))
  }
- renderMods(['sodium','iris','fabric-api','lithium','modmenu','indium'].slice(0,page==='home'?3:6))
+ if(!$('#profiles').children.length)$('#profiles').textContent='Нет подходящих сборок'
 }
+$('#filter').oninput=drawProfiles
+$('#folder').onclick=()=>api('folder',{id:current.id})
+$('#first').onclick=()=>edit()
+$('#fabric').onclick=()=>edit(null,'Fabric')
+card('#templates',art(1),'Vanilla','Классическая игра без модов','arrow',()=>edit(null,'Vanilla'))
+card('#templates',art(0),'Fabric','Сборка с поддержкой модов','arrow',()=>edit(null,'Fabric'))
 function select(){
  current=state.profiles.find(p=>p.id===localStorage.selected)||state.profiles[0]
+ $('.actions').hidden=!current
+ $('#first').hidden=!!current
+ $('#eyebrow').textContent=current?'ВЫБРАННАЯ СБОРКА':'MINECRAFT  /  JAVA EDITION'
+ if(!current){
+   $('h1').textContent='Начать игру'
+   $('#meta').textContent='Создайте первую сборку и выберите версию Minecraft.'
+   return
+ }
  $('#install').hidden=current.installed
+ $('#play').hidden=!current.installed
  $('#manage').hidden=current.loader!=='Fabric'
  $('#manage').lastChild.textContent='Моды · '+Object.keys(current.mods||{}).length
  $('h1').textContent=current.name
- $('#meta').innerHTML=icon('cube')+' Minecraft '+current.version+' &nbsp;·&nbsp; '+icon('layers')+current.loader+(current.installed?' · Установлено':'')
+ $('#meta').innerHTML=icon('cube')+' Minecraft '+current.version+' &nbsp;·&nbsp; '+icon('layers')+current.loader+' &nbsp;·&nbsp; '+(current.ram||4)+' ГБ'
 }
 async function refresh(){
  state=await api('state')
@@ -150,13 +173,24 @@ function modal(title,html,button,action){
  dialog.showModal()
 }
 $('#close').onclick=()=>dialog.close()
-function edit(p){
+function edit(p,loader='Fabric'){
  modal(p?'Настройки сборки':'Новая сборка',
  '<label>Название<input name="name" required maxlength="35"></label><label>Версия Minecraft<select name="version" required></select><small id="source"></small></label><label>Загрузчик<select name="loader"><option>Fabric</option><option>Vanilla</option></select></label><label>Память (ГБ)<input type="number" min="1" max="32" name="ram" required></label>',
  'Сохранить',async data=>{
    localStorage.selected=(await api('save',{...data,id:p?.id,version:versions.value,loader:$('#form').elements.loader.value})).id
+   page='home'
+   $('#filter').value=''
    await refresh()
  })
+ const icons=document.createElement('fieldset')
+ icons.innerHTML='<legend>Значок сборки</legend>'
+ for(let i=0;i<3;i++){
+   const option=document.createElement('label')
+   option.innerHTML='<input type="radio" name="icon" value="'+i+'" aria-label="'+['Ель','Блок','Меч'][i]+'">'+art(i)
+   option.firstChild.checked=i===(p?.icon??(loader==='Fabric'?0:1))
+   icons.append(option)
+ }
+ $('#fields').prepend(icons)
  const versions=$('#form').elements.version
  const source=$('#source')
  function options(items){
@@ -174,7 +208,7 @@ function edit(p){
    api('versions').then(result=>{options(result.items);source.textContent='Релизы Minecraft Java'})
      .catch(()=>source.textContent='Нет связи с Mojang. Доступен встроенный список.')
  }
- for(const [k,v] of Object.entries({name:'',version:'1.21.1',loader:'Fabric',ram:4}))
+ for(const [k,v] of Object.entries({name:'',version:'1.21.1',loader,ram:4}))
    $('#form').elements[k].value=p?.[k]??v
 }
 $('#edit').onclick=()=>edit(current)
@@ -211,9 +245,9 @@ $('#play').onclick=async()=>{
 function renderMods(items){
  $('#mods').replaceChildren()
  if(!items.length)$('#mods').textContent='Ничего не найдено'
- items.forEach((slug,n)=>card('#mods',icon(['bolt','eye','layers'][n%3]),({'sodium':'Sodium','iris':'Iris Shaders','fabric-api':'Fabric API'})[slug]||slug,'Modrinth • Fabric','download',()=>{
+ items.forEach(({slug,title,author,downloads})=>card('#mods',icon('layers'),title,author+' • '+downloads.toLocaleString('ru')+' загрузок','download',()=>{
    const profiles=state.profiles.filter(p=>p.loader==='Fabric')
-   if(!profiles.length)return toast('Сначала создайте сборку Fabric')
+   if(!profiles.length)return edit(null,'Fabric')
    modal(slug,'<label>Сборка<select name="id"></select></label>Моды выполняют сторонний код. Устанавливайте только проверенные моды. Зависимости устанавливаются отдельно.','Установить',async data=>{
      toast('Загрузка…')
      await api('mod',{...data,slug})
@@ -223,9 +257,21 @@ function renderMods(items){
    profiles.forEach(p=>$('select').add(new Option(p.name+' • '+p.version+(p.mods?.[slug]?' • '+p.mods[slug]:''),p.id,false,p===current)))
  }))
 }
-$('#search').onsubmit=async e=>{
- e.preventDefault()
- const result=await api('search',{query:e.target.elements.query.value})
- if(page==='discover')renderMods(result.items)
+let searchId=0
+async function search(){
+ const id=++searchId
+ $('#mods').textContent='Загрузка каталога…'
+ try{
+   const result=await api('search',{query:$('#search').elements.query.value})
+   if(id===searchId)renderMods(result.items)
+ }catch(error){
+   if(id!==searchId)return
+   $('#mods').textContent=error.message
+   const retry=document.createElement('button')
+   retry.textContent='Повторить'
+   retry.onclick=search
+   $('#mods').append(retry)
+ }
 }
+$('#search').onsubmit=e=>{e.preventDefault();search()}
 refresh()

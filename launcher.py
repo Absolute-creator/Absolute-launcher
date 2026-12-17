@@ -23,10 +23,19 @@ logging.getLogger("werkzeug").setLevel(logging.ERROR)
 root = Path(os.getenv("ABSOLUTE_HOME", Path.home() / ".absolute"))
 root.mkdir(parents=True, exist_ok=True)
 config = root / "profiles.json"
-profiles = json.loads(config.read_text("utf8")) if config.exists() else [
-    dict(id="survival", name="Survival", version="1.21.1", loader="Fabric", icon=0),
-    dict(id="vanilla", name="Vanilla", version="1.21.4", loader="Vanilla", icon=1),
-    dict(id="creative", name="Creative", version="1.20.1", loader="Fabric", icon=2)]
+def load_profiles():
+    if not config.exists():
+        return []
+    # Only untouched sample entries from 0.1–0.2 without local data are hidden.
+    samples = [
+        dict(id="survival", name="Survival", version="1.21.1", loader="Fabric", icon=0),
+        dict(id="vanilla", name="Vanilla", version="1.21.4", loader="Vanilla", icon=1),
+        dict(id="creative", name="Creative", version="1.20.1", loader="Fabric", icon=2)]
+    return [p for p in json.loads(config.read_text("utf8"))
+            if p not in samples or (root / p["id"]).exists()]
+
+
+profiles = load_profiles()
 key = secrets.token_hex()
 client_file = root / "client-id"
 client = os.getenv("ABSOLUTE_CLIENT_ID") or (
@@ -163,7 +172,8 @@ def handle(action):
         return {}
     if action == "search":
         hits = fetch("/search", query=data["query"], facets='[["project_type:mod"],["categories:fabric"]]', limit=24)["hits"]
-        return dict(items=[h["slug"] for h in hits])
+        return dict(items=[dict(slug=h["slug"], title=h["title"], author=h["author"],
+                                downloads=h["downloads"]) for h in hits])
     profile = next((p for p in profiles if p["id"] == data.get("id")), None)
     if action in ("play", "install"):
         if not profile or (action == "play" and not account):
@@ -175,7 +185,15 @@ def handle(action):
     if not lock.acquire(False):
         return dict(error="Дождитесь завершения текущей операции.")
     try:
+        if action == "folder" and profile:
+            folder = root / profile["id"]
+            folder.mkdir(exist_ok=True)
+            if subprocess.run(["xdg-open", str(folder)]).returncode:
+                return dict(error="Не удалось открыть папку сборки.")
+            return {}
         if action == "save":
+            if str(data.get("icon", 0)) not in ("0", "1", "2"):
+                abort(400)
             if not (release_id.fullmatch(data["version"])
                     and data["loader"] in ("Fabric", "Vanilla")
                     and data["name"].strip() and 1 <= int(data["ram"]) <= 32):
@@ -185,6 +203,7 @@ def handle(action):
             if not profile:
                 profile = dict(id=uuid4().hex, icon=len(profiles) % 3)
                 profiles.insert(0, profile)
+            profile["icon"] = int(data.get("icon", profile["icon"]))
             profile.update({k: data[k] for k in ("name", "version", "loader", "ram")})
         elif action in ("remove", "import") and profile and profile["loader"] == "Fabric":
             mods = root / profile["id"] / "mods"

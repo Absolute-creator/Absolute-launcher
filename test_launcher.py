@@ -9,6 +9,28 @@ with patch.dict(os.environ, ABSOLUTE_HOME=storage.name):
 
 
 class LauncherTest(unittest.TestCase):
+    def setUp(self):
+        profiles = [
+            dict(id="survival", name="Survival", version="1.21.1", loader="Fabric", icon=0),
+            dict(id="vanilla", name="Vanilla", version="1.21.4", loader="Vanilla", icon=1)]
+        patcher = patch.object(app, "profiles", profiles)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_hide_unused_samples(self):
+        import json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp, patch.object(app, "root", Path(tmp)), \
+                patch.object(app, "config", Path(tmp) / "profiles.json"):
+            self.assertEqual(app.load_profiles(), [])
+            app.config.write_text(json.dumps(app.profiles))
+            self.assertEqual(app.load_profiles(), [])
+            (app.root / "survival").mkdir()
+            self.assertEqual(app.load_profiles(), app.profiles[:1])
+            app.profiles[1]["name"] = "Custom"
+            app.config.write_text(json.dumps(app.profiles))
+            self.assertEqual(app.load_profiles(), app.profiles)
+
     def test_launch(self):
         for profile in app.profiles[:2]:
             with self.subTest(loader=profile["loader"]), \

@@ -1,10 +1,11 @@
 """Ubuntu desktop entry point. OAuth alone uses the system browser."""
 import threading
+from pathlib import Path
 import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("WebKit2", "4.1")
-from gi.repository import Gio, Gtk, WebKit2
+from gi.repository import Gio, Gtk, WebKit2, GLib
 from werkzeug.serving import make_server
 import launcher
 
@@ -20,7 +21,7 @@ class Absolute(Gtk.Application):
             return
         window = Gtk.ApplicationWindow(application=self, title="Absolute")
         window.set_default_size(1200, 800)
-        window.set_icon_name("absolute-launcher")
+        window.set_icon_from_file(str(Path(__file__).parent / "static" / "icon.svg"))
         window.connect("delete-event", self.confirm_close)
         view = WebKit2.WebView.new_with_context(WebKit2.WebContext.new_ephemeral())
         window.add(view)
@@ -49,4 +50,5 @@ class Absolute(Gtk.Application):
 
 
 if __name__ == "__main__":
+    GLib.set_prgname("Absolute")
     Absolute().run()

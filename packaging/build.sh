@@ -7,14 +7,14 @@ app=$stage/usr/share/absolute-launcher
 install -d "$stage/DEBIAN" "$app"
 cat > "$stage/DEBIAN/control" <<CONTROL
 Package: absolute-launcher
-Version: 0.2.0
+Version: 0.2.1
 Architecture: all
 Section: games
 Priority: optional
 Maintainer: Absolute-creator <Absolute-creator@users.noreply.github.com>
 Depends: python3 (>= 3.10), openjdk-21-jre, xdg-utils, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1, ca-certificates
 Description: Absolute launcher for Minecraft Java Edition
- Manage Vanilla and Fabric installations from a local browser interface.
+ Manage Minecraft Java installations and Fabric mods in a GTK window.
 CONTROL
 python3 -m pip install --no-compile --no-deps --target "$app" -r packaging/requirements.lock
 # Both projects supply portable Python implementations alongside optional accelerators.
@@ -26,4 +26,4 @@ install -Dm644 static/icon.svg "$stage/usr/share/icons/hicolor/scalable/apps/abs
 install -Dm644 packaging/absolute-launcher.desktop "$stage/usr/share/applications/absolute-launcher.desktop"
 install -Dm755 packaging/absolute-launcher "$stage/usr/bin/absolute-launcher"
 chmod -R a+rX "$stage"
-dpkg-deb --root-owner-group --build "$stage" absolute-launcher_0.2.0_all.deb
+dpkg-deb --root-owner-group --build "$stage" absolute-launcher_0.2.1_all.deb

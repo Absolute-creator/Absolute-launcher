@@ -7,3 +7,4 @@ Exec=/usr/bin/absolute-launcher
 Icon=absolute-launcher
 Terminal=false
 Categories=Game;
+StartupWMClass=Absolute

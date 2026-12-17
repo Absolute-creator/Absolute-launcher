@@ -2,20 +2,22 @@
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Absolute</title><link rel="icon" href="/static/icon.svg"><link rel="stylesheet" href="/static/style.css">
 <header><div class="bar"><strong><img src="/static/icon.svg" width="40">Absolute</strong><nav>
-<button data-page="home"><i data-i="home"></i>Главная</button>
-<button data-page="library"><i data-i="library"></i>Библиотека</button>
-<button data-page="discover"><i data-i="compass"></i>Обзор</button></nav>
+<button data-page="home"><i data-i="library"></i>Мои сборки</button>
+
+<button data-page="discover"><i data-i="compass"></i>Каталог модов</button></nav>
 <button id="user"><i data-i="user"></i><span>Войти</span></button></div></header>
 <main>
 <section id="hero"><canvas width="600" height="165"></canvas>
-<div class="copy"><small>ВЫБРАННАЯ СБОРКА</small><h1></h1><div id="meta"></div>
-<div class="actions"><button class="white" id="play"><i data-i="play"></i>Играть</button><button id="install"><i data-i="download"></i>Скачать</button>
+<div class="copy"><small id="eyebrow"></small><h1></h1><div id="meta"></div>
+<div class="actions"><button class="white" id="play"><i data-i="play"></i>Играть</button><button class="white" id="install"><i data-i="download"></i>Скачать</button>
 <button id="manage"><i data-i="layers"></i>Моды</button>
-<button id="edit" title="Настройки сборки"><i data-i="settings"></i></button></div></div></section>
+<button id="folder" title="Открыть папку сборки" aria-label="Открыть папку сборки"><i data-i="folder"></i></button>
+<button id="edit" aria-label="Настройки сборки" title="Настройки сборки"><i data-i="settings"></i></button></div><button class="white" id="first"><i data-i="plus"></i>Создать сборку</button></div></section>
+<section id="starter"><h2>Быстрый старт</h2><div id="templates" class="grid"></div></section>
 <div id="status" role="status"></div>
-<section id="library"><div class="row"><h2>Мои сборки <span id="count"></span></h2><button id="create"><i data-i="plus"></i>Создать сборку</button></div>
+<section id="library"><div class="row"><h2>Библиотека <span id="count"></span></h2><input id="filter" type="search" placeholder="Поиск по сборкам" aria-label="Поиск по сборкам"><button id="create"><i data-i="plus"></i>Создать сборку</button></div>
 <div id="profiles" class="grid"></div></section>
-<section id="discover"><div class="row"><h2 id="heading">Популярные моды</h2><button data-page="discover" id="all">Все моды <i data-i="arrow"></i></button></div>
+<section id="discover"><div class="row"><h2>Моды Fabric</h2><button id="fabric"><i data-i="plus"></i>Создать сборку Fabric</button></div>
 <form id="search"><input placeholder="Поиск модов на Modrinth" aria-label="Поиск" name="query"><button>Найти</button></form>
 <div id="mods" class="grid"></div></section>
 </main>
