@@ -3,4 +3,9 @@ set -eu
 if [ -z "${ABSOLUTE_CLIENT_ID:-}" ] && [ -f "$HOME/.config/absolute/client-id" ]; then
     export ABSOLUTE_CLIENT_ID="$(cat "$HOME/.config/absolute/client-id")"
 fi
-exec /usr/bin/python3 -EsB /usr/share/absolute-launcher/desktop.py
+set -- /usr/bin/python3 -EsB /usr/share/absolute-launcher/desktop.py
+if [ -t 0 ] || [ -t 1 ] || [ -t 2 ]; then
+    # Keep the application alive after the launching terminal closes.
+    exec /usr/bin/setsid -f "$@" </dev/null >/dev/null 2>&1
+fi
+exec "$@"

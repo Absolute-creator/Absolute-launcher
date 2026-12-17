@@ -20,7 +20,8 @@ class Absolute(Gtk.Application):
             self.get_active_window().present()
             return
         window = Gtk.ApplicationWindow(application=self, title="Absolute")
-        window.set_default_size(1200, 800)
+        window.set_default_size(1200, 820)
+        Gtk.Settings.get_default().set_property("gtk-application-prefer-dark-theme", True)
         window.set_icon_from_file(str(Path(__file__).parent / "static" / "icon.svg"))
         window.connect("delete-event", self.confirm_close)
         view = WebKit2.WebView.new_with_context(WebKit2.WebContext.new_ephemeral())
@@ -28,11 +29,11 @@ class Absolute(Gtk.Application):
         try:
             self.server = make_server("127.0.0.1", 47831, launcher.app, threaded=True)
         except (OSError, SystemExit):
-            self.message(window, "Порт 47831 занят. Закройте другую копию Absolute.")
-            window.destroy()
-            return
+            self.server = make_server("127.0.0.1", 0, launcher.app, threaded=True)
+        port = self.server.server_port
+        launcher.callback = f"http://localhost:{port}/callback"
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        view.load_uri("http://127.0.0.1:47831/")
+        view.load_uri(f"http://127.0.0.1:{port}/")
         window.show_all()
 
     def message(self, window, text):

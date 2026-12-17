@@ -1,5 +1,7 @@
 const $=s=>document.querySelector(s)
 const paths={
+ tiles:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H21V21H14Z',
+ rows:'M3 5H5M9 5H21M3 12H5M9 12H21M3 19H5M9 19H21',
  folder:'M2 6Q2 4 4 4H9L12 7H20Q22 7 22 9V18Q22 20 20 20H4Q2 20 2 18Z',
  tick:'M5 12L10 17 20 6',
  home:'M3 10L12 3 21 10V21H15V14H9V21H3Z',
@@ -58,6 +60,7 @@ function show(next){
  page=next
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page))
  $('#hero').hidden=page!=='home'
+ $('#hero').classList.toggle('intro',!current)
  $('#library').hidden=page!=='home'||!current
  $('#starter').hidden=page!=='home'||!!current
  $('#discover').hidden=page!=='discover'
@@ -65,20 +68,41 @@ function show(next){
  if(page==='discover')search()
  else drawProfiles()
 }
+function layout(mode){
+ $('#profiles').classList.toggle('list',mode==='rows')
+ for(const id of ['tiles','rows'])$('#'+id).setAttribute('aria-pressed',String(id===mode))
+}
+for(const id of ['tiles','rows'])$('#'+id).onclick=()=>{
+ localStorage.layout=id
+ layout(id)
+}
+layout(localStorage.layout||'tiles')
 function drawProfiles(){
  const query=$('#filter').value.trim().toLowerCase()
  $('#profiles').replaceChildren()
  for(const p of state.profiles){
    if(![p.name,p.version,p.loader].join(' ').toLowerCase().includes(query))continue
-   const b=card('#profiles',art(p.icon),p.name,p.loader+' • '+p.version+' • '+(p.installed?'Установлено':'Не скачано'),p===current?'tick':'arrow',()=>{
+   const b=card('#profiles',art(p.icon),p.name,p.loader+'  ·  '+p.version+'  ·  '+(p.ram||4)+' ГБ',p===current?'tick':'arrow',()=>{
      localStorage.selected=p.id
      select()
      show('home')
    })
+   const cover=document.createElement('div')
+   cover.className='cover'
+   const badge=document.createElement('span')
+   badge.textContent=p.installed?'Установлено':'Не скачано'
+   cover.append(panorama(p.icon),badge)
+   b.prepend(cover)
    b.classList.toggle('selected',p===current)
    b.setAttribute('aria-pressed',String(p===current))
  }
- if(!$('#profiles').children.length)$('#profiles').textContent='Нет подходящих сборок'
+ if(!$('#profiles').children.length){
+   const reset=document.createElement('button')
+   reset.className='reset'
+   reset.textContent='Ничего не найдено · Сбросить поиск'
+   reset.onclick=()=>{$('#filter').value='';drawProfiles()}
+   $('#profiles').append(reset)
+ }
 }
 $('#filter').oninput=drawProfiles
 $('#folder').onclick=()=>api('folder',{id:current.id})
@@ -88,6 +112,7 @@ card('#templates',art(1),'Vanilla','Классическая игра без м�
 card('#templates',art(0),'Fabric','Сборка с поддержкой модов','arrow',()=>edit(null,'Fabric'))
 function select(){
  current=state.profiles.find(p=>p.id===localStorage.selected)||state.profiles[0]
+ $('#hero canvas').getContext('2d').drawImage(scenes[current?.icon??0],0,0)
  $('.actions').hidden=!current
  $('#first').hidden=!!current
  $('#eyebrow').textContent=current?'ВЫБРАННАЯ СБОРКА':'MINECRAFT  /  JAVA EDITION'
