@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+if [ -z "${ABSOLUTE_CLIENT_ID:-}" ] && [ -f "$HOME/.config/absolute/client-id" ]; then
+    export ABSOLUTE_CLIENT_ID="$(cat "$HOME/.config/absolute/client-id")"
+fi
+exec /usr/bin/python3 -EsB /usr/share/absolute-launcher/launcher.py

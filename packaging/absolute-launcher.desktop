@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Absolute
+Comment=Minecraft Java Edition launcher
+Comment[ru]=Лаунчер Minecraft Java Edition
+Exec=/usr/bin/absolute-launcher
+Icon=absolute-launcher
+Terminal=true
+Categories=Game;
